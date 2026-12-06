@@ -3,7 +3,7 @@ package com.utl.parque_atracciones.Services;
 import com.utl.parque_atracciones.DTOs.Cargo;
 import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
-import com.utl.parque_atracciones.Repositorys.CargoRepository;
+import com.utl.parque_atracciones.Repositories.CargoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
