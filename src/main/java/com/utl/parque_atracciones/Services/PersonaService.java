@@ -1,9 +1,8 @@
 package com.utl.parque_atracciones.Services;
 
-import com.utl.parque_atracciones.DTOs.Persona;
 import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
-import com.utl.parque_atracciones.Repositorys.PersonaRepository;
+import com.utl.parque_atracciones.Repositories.PersonaRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

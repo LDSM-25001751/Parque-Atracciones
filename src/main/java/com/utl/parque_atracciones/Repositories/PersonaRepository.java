@@ -1,6 +1,5 @@
-package com.utl.parque_atracciones.Repositorys;
+package com.utl.parque_atracciones.Repositories;
 
-import com.utl.parque_atracciones.DTOs.Persona;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;

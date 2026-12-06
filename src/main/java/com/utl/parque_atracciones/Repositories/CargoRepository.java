@@ -1,4 +1,4 @@
-package com.utl.parque_atracciones.Repositorys;
+package com.utl.parque_atracciones.Repositories;
 
 import com.utl.parque_atracciones.DTOs.Cargo;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
