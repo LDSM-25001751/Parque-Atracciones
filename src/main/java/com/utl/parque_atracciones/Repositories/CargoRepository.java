@@ -1,7 +1,7 @@
 package com.utl.parque_atracciones.Repositories;
 
-import com.utl.parque_atracciones.DTOs.CargoDTO;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
+import com.utl.parque_atracciones.Models.Cargo;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,12 +20,12 @@ public class CargoRepository {
         this.jdbc = jdbc;
     }
 
-    private final RowMapper<CargoDTO> mapper = (rs, i) -> new CargoDTO(
+    private final RowMapper<Cargo> mapper = (rs, i) -> new Cargo(
             rs.getInt("id_cargo"),
             rs.getString("nombre"),
             rs.getString("descripcion"));
 
-    public int crear(CargoDTO c) {
+    public int crear(Cargo c) {
         try {
             return jdbc.queryForObject("CALL sp_cargo_crear(?,?)", Integer.class,
                     c.nombre(), c.descripcion());
@@ -34,15 +34,15 @@ public class CargoRepository {
         }
     }
 
-    public List<CargoDTO> listar() {
+    public List<Cargo> listar() {
         return jdbc.query("CALL sp_cargo_listar()", mapper);
     }
 
-    public Optional<CargoDTO> buscarPorId(int id) {
+    public Optional<Cargo> buscarPorId(int id) {
         return jdbc.query("CALL sp_cargo_obtener(?)", mapper, id).stream().findFirst();
     }
 
-    public void actualizar(CargoDTO c) {
+    public void actualizar(Cargo c) {
         try {
             jdbc.update("CALL sp_cargo_actualizar(?,?,?)",
                     c.idCargo(), c.nombre(), c.descripcion());
