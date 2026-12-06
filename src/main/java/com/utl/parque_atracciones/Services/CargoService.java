@@ -4,9 +4,10 @@ import com.utl.parque_atracciones.DTOs.Cargo;
 import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import com.utl.parque_atracciones.Repositorys.CargoRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
-
+@Service
 public class CargoService {
 
     private final CargoRepository repo;
@@ -23,7 +24,7 @@ public class CargoService {
 
     public Cargo obtener(int id){
         return repo.buscarPorId(id).orElseThrow(() ->
-                new RecursoNoEncontradoException("No existe el cargo con id" +id));
+                new RecursoNoEncontradoException("No existe el cargo con id " +id));
     }
 
     public void actualizar(Cargo c){
