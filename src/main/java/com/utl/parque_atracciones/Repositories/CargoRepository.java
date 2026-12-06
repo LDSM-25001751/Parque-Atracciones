@@ -20,7 +20,7 @@ public class CargoRepository {
         this.jdbc = jdbc;
     }
 
-    private final RowMapper<Cargo> mapper = (rs, i) -> new CargoDTO(
+    private final RowMapper<Cargo> mapper = (rs, i) -> new Cargo(
             rs.getInt("id_cargo"),
             rs.getString("nombre"),
             rs.getString("descripcion"));
