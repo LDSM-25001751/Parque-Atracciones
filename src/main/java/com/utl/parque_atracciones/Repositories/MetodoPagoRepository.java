@@ -1,4 +1,4 @@
-package com.utl.parque_atracciones.Repositorys;
+package com.utl.parque_atracciones.Repositories;
 
 import com.utl.parque_atracciones.Models.MetodoPago;
 import org.springframework.jdbc.core.RowMapper;
