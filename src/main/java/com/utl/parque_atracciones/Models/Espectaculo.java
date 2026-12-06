@@ -1,4 +1,4 @@
-package com.utl.parque_atracciones.DTOs;
+package com.utl.parque_atracciones.Models;
 
 import java.time.LocalTime;
 

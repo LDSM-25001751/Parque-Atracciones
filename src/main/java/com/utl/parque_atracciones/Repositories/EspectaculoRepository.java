@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.Repositories;
 
-import com.utl.parque_atracciones.DTOs.Espectaculo;
+import com.utl.parque_atracciones.Models.Espectaculo;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
@@ -35,7 +35,7 @@ public class EspectaculoRepository {
                 rs.getObject("duracion_min", Integer.class),
                 rs.getString("zona"),
                 hora,
-                rs.getObject("activo", Boolean.class)
+                true
         );
     };
 
