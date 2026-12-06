@@ -1,0 +1,65 @@
+package com.utl.parque_atracciones.Services;
+
+import com.utl.parque_atracciones.DTOs.Cargo;
+import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
+import com.utl.parque_atracciones.Exceptions.ValidacionException;
+import com.utl.parque_atracciones.Repositorys.CargoRepository;
+
+import java.util.List;
+
+public class CargoService {
+
+    private final CargoRepository repo;
+
+    public CargoService(CargoRepository repo) {this.repo = repo;}
+
+    public int crear(Cargo c){
+        Cargo limpio = normalizar(c);
+        validar(limpio);
+        return repo.crear(limpio);
+    }
+
+    public List<Cargo> listar(){ return repo.listar();}
+
+    public Cargo obtener(int id){
+        return repo.buscarPorId(id).orElseThrow(() ->
+                new RecursoNoEncontradoException("No existe el cargo con id" +id));
+    }
+
+    public void actualizar(Cargo c){
+        obtener(c.idCargo());
+        Cargo limpio = normalizar(c);
+        validar(limpio);
+        repo.actualizar(limpio);
+    }
+
+    public void eliminar(int id){
+        obtener(id);
+        repo.eliminar(id);
+    }
+
+    public void reactivar(int id){
+        repo.reactivar(id);
+    }
+
+    private Cargo normalizar(Cargo c){
+        return new Cargo(c.idCargo(), limpiar(c.nombre()),limpiar(c.descripcion()));
+    }
+    private String limpiar(String s){
+        if(s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private void validar(Cargo c){
+        if (c.nombre() == null)
+            throw new ValidacionException("El nombre del cargo es obligatorio");
+        if (c.nombre().length() > 60)
+            throw new ValidacionException("El nombre del cargo no puede pasar de 60 caracteres");
+        if (c.descripcion() != null && c.descripcion().length() > 200)
+            throw new ValidacionException("La descripción no puede pasar de 200 caracteres");
+    }
+    }
+
+
+
