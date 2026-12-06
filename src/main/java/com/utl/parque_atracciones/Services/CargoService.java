@@ -1,66 +1,57 @@
+
 package com.utl.parque_atracciones.Services;
 
-import com.utl.parque_atracciones.DTOs.Cargo;
+import com.utl.parque_atracciones.DTOs.CargoDTO;
 import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
-import com.utl.parque_atracciones.Exceptions.ValidacionException;
+import com.utl.parque_atracciones.Models.Cargo;
 import com.utl.parque_atracciones.Repositories.CargoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
 @Service
 public class CargoService {
 
     private final CargoRepository repo;
 
-    public CargoService(CargoRepository repo) {this.repo = repo;}
+    public CargoService(CargoRepository repo) { this.repo = repo; }
 
-    public int crear(Cargo c){
-        Cargo limpio = normalizar(c);
-        validar(limpio);
-        return repo.crear(limpio);
+    public CargoDTO crear(CargoDTO dto) {
+        int id = repo.crear(aModelo(null, dto));
+        return obtener(id);
     }
 
-    public List<Cargo> listar(){ return repo.listar();}
-
-    public Cargo obtener(int id){
-        return repo.buscarPorId(id).orElseThrow(() ->
-                new RecursoNoEncontradoException("No existe el cargo con id " +id));
+    public List<CargoDTO> listar() {
+        return repo.listar().stream().map(this::aDTO).toList();
     }
 
-    public void actualizar(Cargo c){
-        obtener(c.idCargo());
-        Cargo limpio = normalizar(c);
-        validar(limpio);
-        repo.actualizar(limpio);
+    public CargoDTO obtener(int id) {
+        return repo.buscarPorId(id).map(this::aDTO).orElseThrow(() ->
+                new RecursoNoEncontradoException("No existe el cargo con id " + id));
     }
 
-    public void eliminar(int id){
+    public CargoDTO actualizar(int id, CargoDTO dto) {
+        obtener(id);                    // falla si no existe o está dado de baja
+        repo.actualizar(aModelo(id, dto));
+        return obtener(id);
+    }
+
+    public void eliminar(int id) {
         obtener(id);
-        repo.eliminar(id);
+        repo.eliminar(id);              // el SP valida que no haya empleados activos con este cargo
     }
 
-    public void reactivar(int id){
+    public CargoDTO reactivar(int id) {
         repo.reactivar(id);
+        return obtener(id);
     }
 
-    private Cargo normalizar(Cargo c){
-        return new Cargo(c.idCargo(), limpiar(c.nombre()),limpiar(c.descripcion()));
-    }
-    private String limpiar(String s){
-        if(s == null) return null;
-        String t = s.trim();
-        return t.isEmpty() ? null : t;
+    private Cargo aModelo(Integer id, CargoDTO d) {
+        return new Cargo(id, d.nombre(), d.descripcion());
     }
 
-    private void validar(Cargo c){
-        if (c.nombre() == null)
-            throw new ValidacionException("El nombre del cargo es obligatorio");
-        if (c.nombre().length() > 60)
-            throw new ValidacionException("El nombre del cargo no puede pasar de 60 caracteres");
-        if (c.descripcion() != null && c.descripcion().length() > 200)
-            throw new ValidacionException("La descripción no puede pasar de 200 caracteres");
+    private CargoDTO aDTO(Cargo c) {
+        return new CargoDTO(c.idCargo(), c.nombre(), c.descripcion());
     }
-    }
-
-
+}
 

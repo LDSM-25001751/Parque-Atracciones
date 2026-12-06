@@ -1,7 +1,7 @@
 package com.utl.parque_atracciones.Repositories;
 
-import com.utl.parque_atracciones.DTOs.Cargo;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
+import com.utl.parque_atracciones.Models.Cargo;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;

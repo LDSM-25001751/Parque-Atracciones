@@ -16,7 +16,7 @@ public class MetodoPagoRepository {
     private static final RowMapper<MetodoPago> MAPPER = (rs, i) -> new MetodoPago(
             rs.getInt("id_metodo_pago"), rs.getString("nombre"), rs.getBoolean("activo"));
 
-    private final SimpleJdbcCall crear, listar, obtener, actualizar, desactivar;
+    private final SimpleJdbcCall crear, listar, obtener, actualizar, desactivar, reactivar;
 
     public MetodoPagoRepository(DataSource ds) {
         crear = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_crear");
@@ -26,6 +26,7 @@ public class MetodoPagoRepository {
                 .returningResultSet("rs", MAPPER);
         actualizar = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_actualizar");
         desactivar = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_desactivar");
+        reactivar = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_reactivar");
     }
 
     public int crear(String nombre) {
@@ -46,14 +47,17 @@ public class MetodoPagoRepository {
         return rs.get(0);   // el SP ya lanzó 5002 si no existía
     }
 
-    public void actualizar(int id, String nombre, Boolean activo) {
+    public void actualizar(int id, String nombre) {
         actualizar.execute(new MapSqlParameterSource()
                 .addValue("p_id", id)
-                .addValue("p_nombre", nombre)
-                .addValue("p_activo", activo));   // puede ir null
+                .addValue("p_nombre", nombre));
     }
 
     public void desactivar(int id) {
         desactivar.execute(new MapSqlParameterSource("p_id", id));
+    }
+
+    public void reactivar(int id) {
+        reactivar.execute(new MapSqlParameterSource("p_id", id));
     }
 }
