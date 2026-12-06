@@ -1,63 +1,69 @@
 package com.utl.parque_atracciones.Repositories;
 
+import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import com.utl.parque_atracciones.Models.MetodoPago;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.simple.SimpleJdbcCall;
 import org.springframework.stereotype.Repository;
 
-import javax.sql.DataSource;
+import java.sql.SQLException;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class MetodoPagoRepository {
 
-    private static final RowMapper<MetodoPago> MAPPER = (rs, i) -> new MetodoPago(
-            rs.getInt("id_metodo_pago"), rs.getString("nombre"), rs.getBoolean("activo"));
+    private final JdbcTemplate jdbc;
 
-    private final SimpleJdbcCall crear, listar, obtener, actualizar, desactivar, reactivar;
+    public MetodoPagoRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    public MetodoPagoRepository(DataSource ds) {
-        crear = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_crear");
-        listar = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_listar")
-                .returningResultSet("rs", MAPPER);
-        obtener = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_obtener")
-                .returningResultSet("rs", MAPPER);
-        actualizar = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_actualizar");
-        desactivar = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_desactivar");
-        reactivar = new SimpleJdbcCall(ds).withProcedureName("sp_metodo_pago_reactivar");
+    private final RowMapper<MetodoPago> mapper = (rs, i) -> new MetodoPago(
+            rs.getInt("id_metodo_pago"),
+            rs.getString("nombre"));
+
+    public int crear(MetodoPago m) {
+        try {
+            return jdbc.queryForObject("CALL sp_metodo_pago_crear(?)", Integer.class, m.nombre());
+        } catch (DataAccessException e) { throw traducir(e); }
     }
 
-    public int crear(String nombre) {
-        Map<String, Object> out = crear.execute(new MapSqlParameterSource("p_nombre", nombre));
-        return (Integer) out.get("p_id");
+    public List<MetodoPago> listar() {
+        return jdbc.query("CALL sp_metodo_pago_listar()", mapper);
     }
 
-    @SuppressWarnings("unchecked")
-    public List<MetodoPago> listar(boolean soloActivos) {
-        return (List<MetodoPago>) listar.execute(
-                new MapSqlParameterSource("p_solo_activos", soloActivos)).get("rs");
+    public Optional<MetodoPago> buscarPorId(int id) {
+        return jdbc.query("CALL sp_metodo_pago_obtener(?)", mapper, id).stream().findFirst();
     }
 
-    @SuppressWarnings("unchecked")
-    public MetodoPago obtener(int id) {
-        List<MetodoPago> rs = (List<MetodoPago>) obtener.execute(
-                new MapSqlParameterSource("p_id", id)).get("rs");
-        return rs.get(0);   // el SP ya lanzó 5002 si no existía
+    public void actualizar(MetodoPago m) {
+        try {
+            jdbc.update("CALL sp_metodo_pago_actualizar(?,?)", m.idMetodoPago(), m.nombre());
+        } catch (DataAccessException e) { throw traducir(e); }
     }
 
-    public void actualizar(int id, String nombre) {
-        actualizar.execute(new MapSqlParameterSource()
-                .addValue("p_id", id)
-                .addValue("p_nombre", nombre));
-    }
-
-    public void desactivar(int id) {
-        desactivar.execute(new MapSqlParameterSource("p_id", id));
+    public void eliminar(int id) {          // baja lógica
+        try {
+            jdbc.update("CALL sp_metodo_pago_eliminar(?)", id);
+        } catch (DataAccessException e) { throw traducir(e); }
     }
 
     public void reactivar(int id) {
-        reactivar.execute(new MapSqlParameterSource("p_id", id));
+        try {
+            jdbc.update("CALL sp_metodo_pago_reactivar(?)", id);
+        } catch (DataAccessException e) { throw traducir(e); }
+    }
+
+    // Convierte los SIGNAL 45000 de MySQL en ValidacionException
+    private RuntimeException traducir(DataAccessException e) {
+        if (e instanceof DuplicateKeyException) {
+            return new ValidacionException("Ya existe un método de pago con ese nombre");
+        }
+        Throwable causa = e.getMostSpecificCause();
+        if (causa instanceof SQLException s && "45000".equals(s.getSQLState())) {
+            return new ValidacionException(s.getMessage());
+        }
+        return e;
     }
 }

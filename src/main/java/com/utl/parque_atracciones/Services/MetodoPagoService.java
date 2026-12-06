@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.Services;
 
-import com.utl.parque_atracciones.DTOs.MetodoPagoRequest;
+import com.utl.parque_atracciones.DTOs.MetodoPagoDTO;
 import com.utl.parque_atracciones.Models.MetodoPago;
 import com.utl.parque_atracciones.Repositories.MetodoPagoRepository;
 import org.springframework.stereotype.Service;
@@ -14,7 +14,7 @@ public class MetodoPagoService {
 
     public MetodoPagoService(MetodoPagoRepository repo) { this.repo = repo; }
 
-    public MetodoPago crear(MetodoPagoRequest req) {
+    public MetodoPago crear(MetodoPagoDTO req) {
         int id = repo.crear(req.nombre());
         return repo.obtener(id);
     }
@@ -23,7 +23,7 @@ public class MetodoPagoService {
 
     public MetodoPago obtener(int id) { return repo.obtener(id); }
 
-    public MetodoPago actualizar(int id, MetodoPagoRequest req) {
+    public MetodoPago actualizar(int id, MetodoPagoDTO req) {
         repo.actualizar(id, req.nombre());
         return repo.obtener(id);
     }
