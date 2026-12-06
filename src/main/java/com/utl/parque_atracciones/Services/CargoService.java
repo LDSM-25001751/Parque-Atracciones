@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.Services;
 
-import com.utl.parque_atracciones.DTOs.Cargo;
+import com.utl.parque_atracciones.DTOs.CargoDTO;
 import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import com.utl.parque_atracciones.Repositories.CargoRepository;
@@ -14,22 +14,22 @@ public class CargoService {
 
     public CargoService(CargoRepository repo) {this.repo = repo;}
 
-    public int crear(Cargo c){
-        Cargo limpio = normalizar(c);
+    public int crear(CargoDTO c){
+        CargoDTO limpio = normalizar(c);
         validar(limpio);
         return repo.crear(limpio);
     }
 
-    public List<Cargo> listar(){ return repo.listar();}
+    public List<CargoDTO> listar(){ return repo.listar();}
 
-    public Cargo obtener(int id){
+    public CargoDTO obtener(int id){
         return repo.buscarPorId(id).orElseThrow(() ->
                 new RecursoNoEncontradoException("No existe el cargo con id " +id));
     }
 
-    public void actualizar(Cargo c){
+    public void actualizar(CargoDTO c){
         obtener(c.idCargo());
-        Cargo limpio = normalizar(c);
+        CargoDTO limpio = normalizar(c);
         validar(limpio);
         repo.actualizar(limpio);
     }
@@ -43,8 +43,8 @@ public class CargoService {
         repo.reactivar(id);
     }
 
-    private Cargo normalizar(Cargo c){
-        return new Cargo(c.idCargo(), limpiar(c.nombre()),limpiar(c.descripcion()));
+    private CargoDTO normalizar(CargoDTO c){
+        return new CargoDTO(c.idCargo(), limpiar(c.nombre()),limpiar(c.descripcion()));
     }
     private String limpiar(String s){
         if(s == null) return null;
@@ -52,7 +52,7 @@ public class CargoService {
         return t.isEmpty() ? null : t;
     }
 
-    private void validar(Cargo c){
+    private void validar(CargoDTO c){
         if (c.nombre() == null)
             throw new ValidacionException("El nombre del cargo es obligatorio");
         if (c.nombre().length() > 60)

@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.DTOs;
 
-public record Cargo(
+public record CargoDTO(
         Integer idCargo,
         String nombre,
         String descripcion
