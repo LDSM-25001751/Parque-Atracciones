@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-public record Equipo_Espectaculo_EmpleadoDTO(
+public record EquipoEspectaculoEmpleadoDTO(
 
         @NotNull(message = "El equipo de espectaculo es obligatorio")
         @Positive(message = "El id del equipo de espectaculo debe ser un numero positivo")

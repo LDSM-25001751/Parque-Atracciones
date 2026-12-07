@@ -1,7 +1,7 @@
 package com.utl.parque_atracciones.Repositories;
 
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
-import com.utl.parque_atracciones.Models.Equipo_Espectaculo;
+import com.utl.parque_atracciones.Models.EquipoEspectaculo;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,14 +21,14 @@ public class EquipoEspectaculoRepository {
         this.jdbc = jdbc;
     }
 
-    private final RowMapper<Equipo_Espectaculo> mapper = (rs, _) -> new Equipo_Espectaculo(
+    private final RowMapper<EquipoEspectaculo> mapper = (rs, _) -> new EquipoEspectaculo(
             rs.getObject("id_equipo_espectaculo", Integer.class),
             rs.getObject("id_espectaculo", Integer.class),
             rs.getString("nombre"),
             true
     );
 
-    public int crear(Equipo_Espectaculo e) {
+    public int crear(EquipoEspectaculo e) {
         try {
             Integer id = jdbc.queryForObject(
                     "CALL sp_equipo_espectaculo_crear(?, ?)",
@@ -42,7 +42,7 @@ public class EquipoEspectaculoRepository {
         }
     }
 
-    public List<Equipo_Espectaculo> listar() {
+    public List<EquipoEspectaculo> listar() {
         try {
             return jdbc.query("CALL sp_equipo_espectaculo_listar()", mapper);
         } catch (DataAccessException ex) {
@@ -50,7 +50,7 @@ public class EquipoEspectaculoRepository {
         }
     }
 
-    public Optional<Equipo_Espectaculo> buscarPorId(int id) {
+    public Optional<EquipoEspectaculo> buscarPorId(int id) {
         try {
             return jdbc.query("CALL sp_equipo_espectaculo_obtener(?)", mapper, id).stream().findFirst();
         } catch (DataAccessException ex) {
@@ -58,7 +58,7 @@ public class EquipoEspectaculoRepository {
         }
     }
 
-    public void actualizar(Equipo_Espectaculo e) {
+    public void actualizar(EquipoEspectaculo e) {
         try {
             jdbc.update(
                     "CALL sp_equipo_espectaculo_actualizar(?, ?, ?)",

@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.Controllers;
 
-import com.utl.parque_atracciones.DTOs.Equipo_Espectaculo_EmpleadoDTO;
+import com.utl.parque_atracciones.DTOs.EquipoEspectaculoEmpleadoDTO;
 import com.utl.parque_atracciones.Services.EquipoEspectaculoEmpleadoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -20,27 +20,27 @@ public class EquipoEspectaculoEmpleadoController {
     }
 
     @PostMapping
-    public ResponseEntity<Equipo_Espectaculo_EmpleadoDTO> crear(@Valid @RequestBody Equipo_Espectaculo_EmpleadoDTO dto) {
-        Equipo_Espectaculo_EmpleadoDTO creado = service.crear(dto);
+    public ResponseEntity<EquipoEspectaculoEmpleadoDTO> crear(@Valid @RequestBody EquipoEspectaculoEmpleadoDTO dto) {
+        EquipoEspectaculoEmpleadoDTO creado = service.crear(dto);
         URI location = URI.create("/api/equiposespectaculoempleados/" + creado.idEquipoEspectaculo() + "/" + creado.idEmpleado());
         return ResponseEntity.created(location).body(creado);
     }
 
     @GetMapping
-    public List<Equipo_Espectaculo_EmpleadoDTO> listar() { return service.listar(); }
+    public List<EquipoEspectaculoEmpleadoDTO> listar() { return service.listar(); }
 
     @GetMapping("/{idEquipoEspectaculo}/{idEmpleado}")
-    public Equipo_Espectaculo_EmpleadoDTO obtener(
+    public EquipoEspectaculoEmpleadoDTO obtener(
             @PathVariable int idEquipoEspectaculo,
             @PathVariable int idEmpleado) {
         return service.obtener(idEquipoEspectaculo, idEmpleado);
     }
 
     @PutMapping("/{idEquipoEspectaculo}/{idEmpleado}")
-    public Equipo_Espectaculo_EmpleadoDTO actualizar(
+    public EquipoEspectaculoEmpleadoDTO actualizar(
             @PathVariable int idEquipoEspectaculo,
             @PathVariable int idEmpleado,
-            @Valid @RequestBody Equipo_Espectaculo_EmpleadoDTO dto) {
+            @Valid @RequestBody EquipoEspectaculoEmpleadoDTO dto) {
         return service.actualizar(idEquipoEspectaculo, idEmpleado, dto);
     }
 
@@ -53,7 +53,7 @@ public class EquipoEspectaculoEmpleadoController {
     }
 
     @PatchMapping("/{idEquipoEspectaculo}/{idEmpleado}/reactivar")
-    public Equipo_Espectaculo_EmpleadoDTO reactivar(
+    public EquipoEspectaculoEmpleadoDTO reactivar(
             @PathVariable int idEquipoEspectaculo,
             @PathVariable int idEmpleado) {
         return service.reactivar(idEquipoEspectaculo, idEmpleado);

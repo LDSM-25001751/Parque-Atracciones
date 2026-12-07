@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.Models;
 
-public record Equipo_Espectaculo_Empleado(
+public record EquipoEspectaculoEmpleado(
         Integer idEquipoEspectaculo,
         Integer idEmpleado,
         String rol,

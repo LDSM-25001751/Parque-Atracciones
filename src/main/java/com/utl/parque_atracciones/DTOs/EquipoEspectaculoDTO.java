@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-public record Equipo_EspectaculoDTO(
+public record EquipoEspectaculoDTO(
 
         @Positive(message = "El id del equipo debe ser un numero positivo")
         Integer idEquipoEspectaculo,     // se usa al actualizar; se ignora al crear
