@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.Controllers;
 
-import com.utl.parque_atracciones.DTOs.Equipo_EspectaculoDTO;
+import com.utl.parque_atracciones.DTOs.EquipoEspectaculoDTO;
 import com.utl.parque_atracciones.Services.EquipoEspectaculoService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -20,19 +20,19 @@ public class EquipoEspectaculoController {
     }
 
     @PostMapping
-    public ResponseEntity<Equipo_EspectaculoDTO> crear(@Valid @RequestBody Equipo_EspectaculoDTO dto) {
-        Equipo_EspectaculoDTO creado = service.crear(dto);
+    public ResponseEntity<EquipoEspectaculoDTO> crear(@Valid @RequestBody EquipoEspectaculoDTO dto) {
+        EquipoEspectaculoDTO creado = service.crear(dto);
         return ResponseEntity.created(URI.create("/api/equipos-espectaculo/" + creado.idEquipoEspectaculo())).body(creado);
     }
 
     @GetMapping
-    public List<Equipo_EspectaculoDTO> listar() { return service.listar(); }
+    public List<EquipoEspectaculoDTO> listar() { return service.listar(); }
 
     @GetMapping("/{id}")
-    public Equipo_EspectaculoDTO obtener(@PathVariable int id) { return service.obtener(id); }
+    public EquipoEspectaculoDTO obtener(@PathVariable int id) { return service.obtener(id); }
 
     @PutMapping("/{id}")
-    public Equipo_EspectaculoDTO actualizar(@PathVariable int id, @Valid @RequestBody Equipo_EspectaculoDTO dto) {
+    public EquipoEspectaculoDTO actualizar(@PathVariable int id, @Valid @RequestBody EquipoEspectaculoDTO dto) {
         return service.actualizar(id, dto);
     }
 
@@ -43,5 +43,5 @@ public class EquipoEspectaculoController {
     }
 
     @PatchMapping("/{id}/reactivar")
-    public Equipo_EspectaculoDTO reactivar(@PathVariable int id) { return service.reactivar(id); }
+    public EquipoEspectaculoDTO reactivar(@PathVariable int id) { return service.reactivar(id); }
 }

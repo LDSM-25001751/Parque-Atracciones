@@ -1,7 +1,7 @@
 package com.utl.parque_atracciones.Repositories;
 
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
-import com.utl.parque_atracciones.Models.Equipo_Espectaculo_Empleado;
+import com.utl.parque_atracciones.Models.EquipoEspectaculoEmpleado;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,14 +21,14 @@ public class EquipoEspectaculoEmpleadoRepository {
         this.jdbc = jdbc;
     }
 
-    private final RowMapper<Equipo_Espectaculo_Empleado> mapper = (rs, _) -> new Equipo_Espectaculo_Empleado(
+    private final RowMapper<EquipoEspectaculoEmpleado> mapper = (rs, _) -> new EquipoEspectaculoEmpleado(
             rs.getObject("id_equipo_espectaculo", Integer.class),
             rs.getObject("id_empleado", Integer.class),
             rs.getString("rol"),
             true
     );
 
-    public void crear(Equipo_Espectaculo_Empleado e) {
+    public void crear(EquipoEspectaculoEmpleado e) {
         try {
             jdbc.update(
                     "CALL sp_equipo_espectaculo_empleado_crear(?, ?, ?)",
@@ -41,7 +41,7 @@ public class EquipoEspectaculoEmpleadoRepository {
         }
     }
 
-    public List<Equipo_Espectaculo_Empleado> listar() {
+    public List<EquipoEspectaculoEmpleado> listar() {
         try {
             return jdbc.query("CALL sp_equipo_espectaculo_empleado_listar()", mapper);
         } catch (DataAccessException ex) {
@@ -49,7 +49,7 @@ public class EquipoEspectaculoEmpleadoRepository {
         }
     }
 
-    public Optional<Equipo_Espectaculo_Empleado> buscarPorId(int idEquipoEspectaculo, int idEmpleado) {
+    public Optional<EquipoEspectaculoEmpleado> buscarPorId(int idEquipoEspectaculo, int idEmpleado) {
         try {
             return jdbc.query(
                     "CALL sp_equipo_espectaculo_empleado_obtener(?, ?)",
@@ -62,7 +62,7 @@ public class EquipoEspectaculoEmpleadoRepository {
         }
     }
 
-    public void actualizar(Equipo_Espectaculo_Empleado e) {
+    public void actualizar(EquipoEspectaculoEmpleado e) {
         try {
             jdbc.update(
                     "CALL sp_equipo_espectaculo_empleado_actualizar(?, ?, ?)",
