@@ -1,6 +1,6 @@
 package com.utl.parque_atracciones.Services;
 
-import com.utl.parque_atracciones.DTOs.Espectaculo;
+import com.utl.parque_atracciones.Models.Espectaculo;
 import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import com.utl.parque_atracciones.Repositories.EspectaculoRepository;
