@@ -21,7 +21,7 @@ public class EquipoEspectaculoRepository {
         this.jdbc = jdbc;
     }
 
-    private final RowMapper<Equipo_Espectaculo> mapper = (rs, rowNum) -> new Equipo_Espectaculo(
+    private final RowMapper<Equipo_Espectaculo> mapper = (rs, _) -> new Equipo_Espectaculo(
             rs.getObject("id_equipo_espectaculo", Integer.class),
             rs.getObject("id_espectaculo", Integer.class),
             rs.getString("nombre"),
