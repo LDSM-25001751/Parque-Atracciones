@@ -1,4 +1,3 @@
-
 package com.utl.parque_atracciones.Controllers;
 
 import com.utl.parque_atracciones.DTOs.Equipo_Espectaculo_EmpleadoDTO;
@@ -11,7 +10,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/equipos-espectaculo-empleados")
+@RequestMapping("/api/equiposespectaculoempleados")
 public class EquipoEspectaculoEmpleadoController {
 
     private final EquipoEspectaculoEmpleadoService service;
@@ -23,7 +22,7 @@ public class EquipoEspectaculoEmpleadoController {
     @PostMapping
     public ResponseEntity<Equipo_Espectaculo_EmpleadoDTO> crear(@Valid @RequestBody Equipo_Espectaculo_EmpleadoDTO dto) {
         Equipo_Espectaculo_EmpleadoDTO creado = service.crear(dto);
-        URI location = URI.create("/api/equipos-espectaculo-empleados/" + creado.idEquipoEspectaculo() + "/" + creado.idEmpleado());
+        URI location = URI.create("/api/equiposespectaculoempleados/" + creado.idEquipoEspectaculo() + "/" + creado.idEmpleado());
         return ResponseEntity.created(location).body(creado);
     }
 

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/categorias-espectaculo")
+@RequestMapping("/api/categoriasespectaculo")
 public class CategoriaEspectaculoController {
 
     private final CategoriaEspectaculoService service;
