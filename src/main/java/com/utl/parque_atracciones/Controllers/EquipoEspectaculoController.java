@@ -10,7 +10,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/equipos-espectaculo")
+@RequestMapping("/api/equiposespectaculo")
 public class EquipoEspectaculoController {
 
     private final EquipoEspectaculoService service;
