@@ -53,8 +53,8 @@ public class CategoriaProductoService {
     private CategoriaProducto aModelo(Integer id, CategoriaProductoDTO d) {
         return new CategoriaProducto(id,d.nombre(), d.descripcion());
     }
-    private CategoriaProducto aDTO(CategoriaProductoDTO c) {
-        return new CategoriaProductoDTO(c.idCategoriaProducto(), c.nombre(), c.descripcion()
-        );
+
+    private CategoriaProductoDTO aDTO(CategoriaProducto c) {
+        return new CategoriaProductoDTO(c.idCategoriaProducto(), c.nombre(), c.descripcion());
     }
 }
