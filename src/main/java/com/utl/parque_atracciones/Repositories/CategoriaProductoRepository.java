@@ -2,7 +2,7 @@ package com.utl.parque_atracciones.Repositories;
 
 
 import com.utl.parque_atracciones.Models.CategoriaProducto;
-import jakarta.validation.ValidationException;
+import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -78,11 +78,11 @@ public class CategoriaProductoRepository {
 
     private RuntimeException traducir(DataAccessException e) {
         if (e instanceof DuplicateKeyException) {
-            return new ValidationException("Ya existe una categoría con ese nombre.");
+            return new ValidacionException("Ya existe una categoría con ese nombre.");
         }
         Throwable causa = e.getMostSpecificCause();
         if (causa instanceof SQLException s && "45000".equals(s.getSQLState())) {
-            return new ValidationException(s.getMessage());
+            return new ValidacionException(s.getMessage());
         }
         return e;
     }
