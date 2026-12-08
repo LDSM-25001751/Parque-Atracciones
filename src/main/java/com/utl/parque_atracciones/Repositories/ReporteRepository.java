@@ -1,5 +1,7 @@
 package com.utl.parque_atracciones.Repositories;
 
+import com.utl.parque_atracciones.DTOs.ReporteMantenimientoResponseDTO;
+import com.utl.parque_atracciones.DTOs.ReporteResumenDTO;
 import com.utl.parque_atracciones.Exceptions.ValidacionException;
 import com.utl.parque_atracciones.Models.Reporte;
 import org.springframework.dao.DataAccessException;
@@ -63,5 +65,67 @@ public class ReporteRepository {
             return new ValidacionException(s.getMessage());
         }
         return e;
+    }
+
+
+
+    public List<ReporteMantenimientoResponseDTO> getMantenimientos(Integer idReporte) {
+
+        try {
+            return jdbc.query(
+                    "CALL sp_reporte_get_mantenimientos(?)",
+                    (rs, rowNum) -> {
+
+                        java.sql.Timestamp inicio =
+                                rs.getTimestamp("fecha_inicio");
+
+                        java.sql.Timestamp fin =
+                                rs.getTimestamp("fecha_fin");
+
+                        return new ReporteMantenimientoResponseDTO(
+                                rs.getInt("id_mantenimiento"),
+                                rs.getString("tipo"),
+                                rs.getDate("fecha_programada").toLocalDate(),
+                                inicio != null ? inicio.toLocalDateTime() : null,
+                                fin != null ? fin.toLocalDateTime() : null,
+                                rs.getString("estado"),
+                                rs.getString("observaciones")
+                        );
+                    },
+                    idReporte
+            );
+
+        } catch (org.springframework.dao.DataAccessException e) {
+            throw traducir(e);
+        }
+    }
+
+
+    public List<ReporteResumenDTO> getAllConMantenimientos() {
+
+        try {
+            return jdbc.query(
+                    "CALL sp_reporte_get_all_con_mantenimientos()",
+                    (rs, rowNum) -> {
+
+                        java.sql.Timestamp fecha =
+                                rs.getTimestamp("fecha_hora");
+
+                        return new ReporteResumenDTO(
+                                rs.getInt("id_reporte"),
+                                rs.getInt("id_tipo_reporte"),
+                                rs.getInt("id_empleado"),
+                                rs.getInt("id_atraccion"),
+                                rs.getString("descripcion"),
+                                fecha != null ? fecha.toLocalDateTime() : null,
+                                rs.getString("estado"),
+                                rs.getInt("total_mantenimientos")
+                        );
+                    }
+            );
+
+        } catch (org.springframework.dao.DataAccessException e) {
+            throw traducir(e);
+        }
     }
 }
