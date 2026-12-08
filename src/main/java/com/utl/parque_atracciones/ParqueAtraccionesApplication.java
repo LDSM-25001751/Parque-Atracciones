@@ -1,4 +1,4 @@
-package com.utl.parque_atraccio	nes;
+package com.utl.parque_atracciones;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
