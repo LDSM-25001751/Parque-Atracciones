@@ -1,169 +1,67 @@
-# Parque de Atracciones
+# Sistema de Gestión Integral — Parque de Atracciones
 
-API REST para la gestión de información y operaciones de un parque de
-atracciones. El proyecto está desarrollado con Java y Spring Boot,
-utiliza MySQL como sistema gestor de base de datos y accede a los datos
-mediante `JdbcTemplate` y procedimientos almacenados.
+API REST desarrollada en Java con **Spring Boot** y **MySQL 8** para la administración operativa de un parque de atracciones. El sistema gestiona de manera modular el personal, visitantes, locales comerciales, inventario, punto de venta, atracciones, espectáculos, mantenimiento técnico, reportes de incidencias y reseñas.
 
-## Tecnologías
+---
 
-  -----------------------------------------------------------------------
-  Tecnología                          Versión / uso
-  ----------------------------------- -----------------------------------
-  Java                                25
+## Información Académica
 
-  Spring Boot                         4.2.0
+* **Institución:** Universidad Tecnológica de León (UTL)
+* **Carrera:** Ingeniería en Tecnologías de la Información e Innovación Digital con TSU en Desarrollo de Software Multiplataforma
+* **Materia:** Programación Orientada a Objetos
+* **Docente:** Ricardo Alonso Medina
+* **Grupo y Cuatrimestre:** LDSM41D — 4to Cuatrimestre
+* **Fecha:** Diciembre 2026
 
-  MySQL                               8.0.47
+### Integrantes del Equipo
+* **Diego Herrera Ahedo**
+* **Regina Estrada Guadarrama**
+* **Nikolas Sterling Villabon Puentes**
+* **Christopher Noe Duran Vargas**
 
-  Maven                               Gestión de dependencias y
-                                      construcción
+---
 
-  IntelliJ IDEA                       Entorno de desarrollo
+## Arquitectura y Tecnologías
 
-  Spring Web MVC                      Creación de servicios REST
+El proyecto implementa una **arquitectura en capas** bajo el paradigma de Programación Orientada a Objetos, delegando las validaciones críticas de negocio, integridad referencial y transacciones a **Procedimientos Almacenados (Stored Procedures)** en MySQL.
 
-  Spring Validation                   Validación de datos
+* **Lenguaje:** Java (Spring Boot)
+* **Persistencia:** Spring Data JPA / JDBC / Stored Procedures
+* **Base de Datos:** MySQL 8.0 (`utf8mb4_unicode_ci`)
+* **Manejo de Errores:** Centralizado mediante `@RestControllerAdvice` (`GlobalExceptionHandler`), capturando excepciones de negocio (`ValidacionException`, `RecursoNoEncontradoException`) y errores SQL (`SQLSTATE '45000'`).
 
-  Spring JDBC (`JdbcTemplate`)        Acceso a datos y ejecución de
-                                      procedimientos almacenados
+### Estructura del Proyecto
 
-  MySQL Connector/J                   Conexión entre Java y MySQL
-
-  Lombok                              Procesamiento de anotaciones
-  -----------------------------------------------------------------------
-
-## Funcionalidades generales
-
-La API contiene módulos para administrar:
-
--   Personas, visitantes y empleados.
--   Cargos.
--   Atracciones.
--   Equipos y asignaciones de empleados a equipos.
--   Reportes y tipos de reporte.
--   Mantenimientos, detalles de mantenimiento y equipos asignados a
-    mantenimientos.
--   Espectáculos, categorías de espectáculos, equipos de espectáculos y
-    sus empleados.
--   Locales y productos asociados a locales.
--   Productos y categorías de productos.
--   Ventas, detalles de venta y métodos de pago.
--   Reseñas.
-
-Las operaciones disponibles dependen del controlador de cada módulo.
-Varios módulos contemplan baja lógica y reactivación de registros.
-
-## Arquitectura del proyecto
-
-El código Java se organiza en el paquete base
-`com.utl.parque_atracciones`:
-
-``` text
+```text
 src/
-└── main/
-    ├── java/
-    │   └── com/utl/parque_atracciones/
-    │       ├── Controllers/
-    │       ├── DTOs/
-    │       ├── Exceptions/
-    │       ├── Models/
-    │       ├── Repositories/
-    │       ├── Services/
-    │       └── ParqueAtraccionesApplication.java
-    └── resources/
-        ├── application.properties
-        ├── static/
-        └── templates/
+├── main/
+│   ├── java/com/utl/parque_atracciones/
+│   │   ├── Controllers/     # Endpoints REST (24 controladores por entidad)
+│   │   ├── DTOs/            # Objetos de transferencia de datos (Request/Response)
+│   │   ├── Exceptions/      # Manejo global de excepciones y validaciones
+│   │   ├── Models/          # Entidades del dominio (22 modelos)
+│   │   ├── Repositories/    # Comunicación con MySQL y llamadas a Stored Procedures
+│   │   ├── Services/        # Lógica de negocio y orquestación
+│   │   └── ParqueAtraccionesApplication.java
+│   └── resources/
+│       └── application.properties
+└── test/                    # Pruebas unitarias y de contexto
 ```
 
-Responsabilidades principales:
+---
 
--   **Controllers:** reciben las solicitudes HTTP y exponen los
-    endpoints de la API.
--   **DTOs:** definen los datos de entrada o salida y permiten aplicar
-    validaciones.
--   **Models:** representan las entidades y estructuras de datos
-    utilizadas por la aplicación.
--   **Repositories:** ejecutan consultas y procedimientos almacenados
-    mediante `JdbcTemplate`.
--   **Services:** concentran la lógica de negocio y coordinan las
-    operaciones.
--   **Exceptions:** agrupan el manejo de excepciones de la aplicación.
+## Módulos del Sistema
 
-## Base de datos
+1. **Catálogos Base:** Cargos, Métodos de Pago, Categorías de Producto, Categorías de Espectáculo y Tipos de Reporte.
+2. **Personas y Recursos Humanos:** Registro centralizado de `Persona`, perfiles de `Visitante` (con control de estatura en cm) y `Empleado` (con cargo, salario y asignación a locales o equipos).
+3. **Comercio y Punto de Venta:** Gestión de `Locales` (`RESTAURANTE`, `TIENDA`, `SNACK`, `BEBIDAS`, `OTRO`), catálogo global de `Producto`, inventario y precios por sucursal (`LocalProducto`), así como `Venta` y `DetalleVenta` con control automático de stock y cálculo de totales.
+4. **Atracciones y Mantenimiento:** Control de `Atraccion` (capacidad, estatura mínima y estado operativo), `Equipo` técnico, asignación de personal (`EquipoEmpleado`) y órdenes de `Mantenimiento` (`PREVENTIVO` y `CORRECTIVO`) con trazabilidad de costos (`DetalleMantenimiento`).
+5. **Espectáculos:** Programación de eventos (`Espectaculo`), conformación de grupos (`EquipoEspectaculo`) y asignación de roles artísticos o técnicos (`EquipoEspectaculoEmpleado`).
+6. **Incidencias y Calidad:** Levantamiento de `Reporte` por empleados sobre atracciones (vinculable a mantenimientos correctivos) y registro de `Resena` (calificación de 1 a 5 estrellas) por visitantes hacia atracciones o locales.
 
-La base de datos se llama `parque_atracciones`. El archivo SQL de
-instalación crea las tablas, relaciones, restricciones y procedimientos
-almacenados requeridos por la aplicación.
+---
 
-La mayoría de las tablas administran el atributo `activo` para
-representar bajas lógicas. En lugar de borrar físicamente un registro,
-las operaciones de eliminación pueden marcarlo como inactivo. Algunos
-módulos también cuentan con operaciones para reactivarlo.
+## Convenciones de Diseño
 
-**Importante:** el script SQL proporcionado contiene
-`DROP DATABASE IF EXISTS parque_atracciones`. Al ejecutarlo se elimina
-una base de datos previa con ese nombre y se crea nuevamente. Realiza
-una copia de seguridad antes de ejecutarlo si ya tienes información que
-necesitas conservar.
-
-## Configuración
-
-La conexión se configura en `src/main/resources/application.properties`:
-
-``` properties
-spring.datasource.url=jdbc:mysql://localhost:3306/parque_atracciones?useSSL=false&serverTimezone=UTC
-spring.datasource.username=TU_USUARIO
-spring.datasource.password=TU_CONTRASEÑA
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-```
-
-Sustituye `TU_USUARIO` y `TU_CONTRASEÑA` por las credenciales locales de
-MySQL. No publiques credenciales reales en repositorios compartidos.
-
-## Ejecución
-
-1.  Instala Java 25, Maven, MySQL 8.0.47 e IntelliJ IDEA.
-2.  Crea la base de datos ejecutando el script SQL de instalación.
-3.  Configura las credenciales de MySQL en `application.properties`.
-4.  Abre el proyecto Maven en IntelliJ IDEA.
-5.  Ejecuta la clase `ParqueAtraccionesApplication`.
-
-Por defecto, Spring Boot inicia el servidor en:
-
-``` text
-http://localhost:8080
-```
-
-Los endpoints se encuentran organizados bajo rutas `/api/...`. Por
-ejemplo, el controlador de atracciones utiliza `/api/atracciones` y el
-de mantenimientos utiliza `/api/mantenimientos`.
-
-Consulta [INSTALACION.md](INSTALACION.md) para obtener el procedimiento
-detallado.
-
-## Pruebas de la API
-
-Puedes probar los endpoints con Postman o cualquier cliente HTTP:
-
--   `GET` para consultar recursos.
--   `POST` para registrar recursos.
--   `PUT` para actualizar recursos.
--   `PATCH` para operaciones parciales, como reactivar registros o
-    cambiar estados cuando el endpoint lo permite.
--   `DELETE` para solicitar la eliminación lógica en los módulos que la
-    implementan.
-
-Revisa los controladores para conocer las rutas, parámetros y
-estructuras JSON exactas de cada operación.
-
-## Notas
-
--   La aplicación depende de que MySQL esté iniciado y que la base de
-    datos y sus procedimientos almacenados estén instalados.
--   Los nombres y rutas de los endpoints deben consultarse en los
-    controladores del código fuente.
--   El proyecto incluye dependencias de Spring Data JPA, pero los
-    repositorios revisados realizan las operaciones de acceso a datos
-    con `JdbcTemplate` y procedimientos almacenados.
+* **Eliminación Lógica:** Ningún registro se borra físicamente de la base de datos. Todas las tablas cuentan con una bandera `activo` (`TRUE`/`FALSE`), permitiendo dar de baja y reactivar registros sin perder el historial operativo.
+* **Control Transaccional:** Operaciones críticas como agregar, modificar o cancelar detalles de venta ajustan el inventario (`local_producto.stock`) y recalculan el total de la venta dentro de transacciones atómicas en MySQL.

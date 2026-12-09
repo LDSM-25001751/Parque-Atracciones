@@ -1,245 +1,91 @@
-# Instalación y configuración
+# Guía de Instalación y Configuración
 
-Este documento describe cómo preparar el entorno local, instalar la base
-de datos y ejecutar la API REST del proyecto Parque de Atracciones.
+Sigue estos pasos para desplegar la base de datos y ejecutar el servidor backend del sistema **Parque de Atracciones** en un entorno local.
 
-## 1. Requisitos previos
+---
 
-Instala las siguientes herramientas:
+## 1. Prerrequisitos
 
-  -----------------------------------------------------------------------
-  Herramienta                         Versión
-  ----------------------------------- -----------------------------------
-  Java JDK                            25
+Asegúrate de contar con las siguientes herramientas instaladas en tu equipo:
 
-  Spring Boot                         4.2.0 (definido en `pom.xml`)
+* **Java Development Kit (JDK):** Versión 17 o superior.
+* **Apache Maven:** Versión 3.8+ (o utilizar el wrapper `./mvnw` incluido en la raíz del proyecto).
+* **MySQL Server:** Versión 8.0 o superior.
+* **Cliente SQL / IDE:** MySQL Workbench, DBeaver, IntelliJ IDEA, Eclipse o VS Code.
 
-  MySQL Server                        8.0.47
+---
 
-  IntelliJ IDEA                       Versión compatible con Java 25 y
-                                      Maven
+## 2. Configuración de la Base de Datos
 
-  Maven                               Utilizado por el proyecto para
-                                      resolver dependencias y ejecutar la
-                                      aplicación
+El sistema utiliza una base de datos llamada `parque_atracciones` con 22 tablas y más de 90 procedimientos almacenados.
 
-  MySQL Workbench                     Recomendado para administrar la
-                                      base de datos
-  -----------------------------------------------------------------------
+1. Inicia tu servicio de **MySQL 8**.
+2. Abre tu cliente SQL (MySQL Workbench o consola de MySQL) y ejecuta el script SQL completo del proyecto (esquema de tablas y procedimientos almacenados).
+3. Verifica que se haya creado correctamente la base de datos ejecutando:
 
-Verifica la instalación de Java desde una terminal:
-
-``` bash
-java -version
+```sql
+USE parque_atracciones;
+SHOW TABLES;
+SHOW PROCEDURE STATUS WHERE Db = 'parque_atracciones';
 ```
 
-Verifica Maven:
+> **Nota:** El script incluye la instrucción `DROP DATABASE IF EXISTS parque_atracciones;`, por lo que creará la estructura limpia desde cero.
 
-``` bash
-mvn -version
-```
+---
 
-Asegúrate de que MySQL Server esté iniciado antes de continuar.
+## 3. Configuración de Conexión en Spring Boot
 
-## 2. Obtener el proyecto
+1. Ubica el archivo `src/main/resources/application.properties` en el proyecto.
+2. Verifica o ajusta las credenciales de acceso a tu servidor local de MySQL:
 
-1.  Descarga o clona el repositorio del proyecto.
-2.  Descomprime el proyecto si lo recibiste como archivo ZIP.
-3.  Abre IntelliJ IDEA.
-4.  Selecciona **Open** y elige la carpeta raíz que contiene el archivo
-    `pom.xml`.
-5.  Espera a que IntelliJ IDEA importe el proyecto y Maven descargue las
-    dependencias.
-
-> El archivo `src.zip` entregado para la elaboración de esta
-> documentación contiene el directorio `src`, pero no incluye `pom.xml`.
-> Para abrir y ejecutar el proyecto como proyecto Maven, coloca el
-> `pom.xml` proporcionado en la carpeta raíz del proyecto, junto a
-> `src`.
-
-## 3. Crear la base de datos
-
-El archivo SQL de instalación es:
-
-``` text
-parque_atracciones_versionfinal.sql
-```
-
-Puedes ejecutarlo desde MySQL Workbench:
-
-1.  Abre MySQL Workbench e inicia sesión en tu servidor local.
-2.  Selecciona **File \> Open SQL Script**.
-3.  Busca y abre `parque_atracciones_versionfinal.sql`.
-4.  Revisa que el script corresponda a la versión que deseas instalar.
-5.  Ejecuta el script completo.
-6.  Actualiza el panel **Schemas** y comprueba que aparezca
-    `parque_atracciones`.
-
-### Advertencia importante sobre los datos existentes
-
-El script contiene al inicio:
-
-``` sql
-DROP DATABASE IF EXISTS parque_atracciones;
-```
-
-Esta instrucción elimina la base de datos `parque_atracciones` si ya
-existe y después la crea nuevamente. Se perderán los datos que
-estuvieran almacenados en esa base de datos.
-
-**Antes de ejecutarlo en un entorno con información importante, realiza
-un respaldo.** Si no deseas reemplazar una base de datos existente, no
-ejecutes el script tal como está: prepara primero una versión de
-instalación que no elimine la base de datos y que sea compatible con el
-esquema actual.
-
-## 4. Configurar la conexión a MySQL
-
-Abre el archivo:
-
-``` text
-src/main/resources/application.properties
-```
-
-Configura las propiedades de conexión:
-
-``` properties
+```properties
 spring.application.name=parque_atracciones
 
-spring.datasource.url=jdbc:mysql://localhost:3306/parque_atracciones?useSSL=false&serverTimezone=UTC
-spring.datasource.username=TU_USUARIO
-spring.datasource.password=TU_CONTRASEÑA
+# Configuración de conexión a MySQL 8
+spring.datasource.url=jdbc:mysql://localhost:3306/parque_atracciones?useSSL=false&serverTimezone=America/Mexico_City&allowPublicKeyRetrieval=true
+spring.datasource.username=TU_USUARIO_MYSQL
+spring.datasource.password=TU_CONTRASEÑA_MYSQL
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
-
-spring.session.jdbc.initialize-schema=always
+# Puerto del servidor (por defecto 8080)
+server.port=8080
 ```
 
-Reemplaza:
+---
 
--   `TU_USUARIO`: usuario de MySQL con permisos sobre la base de datos.
--   `TU_CONTRASEÑA`: contraseña correspondiente.
+## 4. Compilación y Ejecución del Proyecto
 
-Guarda el archivo y evita compartir credenciales reales en capturas,
-repositorios públicos o documentación.
+Abre una terminal en la carpeta raíz del proyecto (`parque_atracciones/`) y ejecuta los siguientes comandos:
 
-## 5. Cargar dependencias Maven
+### Opción A: Usando Maven Wrapper (Recomendado)
 
-En IntelliJ IDEA:
+* **En Windows (CMD / PowerShell):**
+  ```cmd
+  mvnw.cmd clean install
+  mvnw.cmd spring-boot:run
+  ```
 
-1.  Abre el panel **Maven**.
-2.  Selecciona **Reload All Maven Projects**.
-3.  Espera a que termine la descarga de dependencias.
+* **En Linux / macOS:**
+  ```bash
+  ./mvnw clean install
+  ./mvnw spring-boot:run
+  ```
 
-El `pom.xml` define Java 25 y Spring Boot 4.2.0, además de las
-dependencias de Spring Data JPA, Validation, Web MVC, MySQL Connector/J
-y Lombok.
+### Opción B: Desde un IDE (IntelliJ IDEA / Eclipse / VS Code)
 
-## 6. Ejecutar la aplicación
+1. Importa la carpeta `parque_atracciones` como un proyecto **Maven**.
+2. Espera a que se descarguen las dependencias.
+3. Localiza la clase principal `src/main/java/com/utl/parque_atracciones/ParqueAtraccionesApplication.java`.
+4. Haz clic derecho y selecciona **Run 'ParqueAtraccionesApplication'**.
 
-1.  En IntelliJ IDEA, abre:
+---
 
-``` text
-src/main/java/com/utl/parque_atracciones/ParqueAtraccionesApplication.java
-```
+## 5. Verificación del Despliegue
 
-2.  Ejecuta el método `main` mediante el botón **Run**.
-3.  Revisa la consola de IntelliJ IDEA.
-4.  Comprueba que Spring Boot haya iniciado sin errores de conexión o de
-    carga de contexto.
+Una vez iniciada la aplicación, verás en la consola un mensaje indicando que Tomcat ha iniciado en el puerto `8080`. Puedes comprobar que la API responde haciendo una petición `GET` desde tu navegador o Postman a cualquiera de los catálogos, por ejemplo:
 
-La dirección local predeterminada es:
-
-``` text
-http://localhost:8080
-```
-
-No se observó una propiedad `server.port` en el archivo
-`application.properties` proporcionado, por lo que se utiliza el puerto
-predeterminado de Spring Boot.
-
-## 7. Probar los endpoints
-
-Abre Postman y crea una solicitud HTTP hacia el endpoint que deseas
-probar. Los controladores definen las rutas bajo `/api`.
-
-Ejemplos de rutas identificadas en el código:
-
-  Módulo                      Ruta base
-  --------------------------- -------------------------------
-  Atracciones                 `/api/atracciones`
-  Mantenimientos              `/api/mantenimientos`
-  Detalles de mantenimiento   `/api/detalles-mantenimiento`
-  Equipos                     `/api/equipos`
-  Reportes                    `/api/reportes`
-  Personas                    `/api/personas`
-  Empleados                   `/api/empleados`
-  Visitantes                  `/api/visitantes`
-  Productos                   `/api/productos`
-  Ventas                      `/api/ventas`
-
-Ejemplo de consulta:
-
-``` http
+```http
 GET http://localhost:8080/api/atracciones
 ```
 
-Para las solicitudes `POST` y `PUT`, selecciona **Body \> raw \> JSON**
-y envía los campos que solicita el DTO correspondiente. Consulta cada
-controlador y DTO para conocer el formato exacto.
-
-## 8. Solución de problemas comunes
-
-### Error de conexión con MySQL
-
-Posibles causas:
-
--   El servicio de MySQL está detenido.
--   El puerto o nombre de la base de datos de la URL es incorrecto.
--   El usuario o la contraseña no son correctos.
--   El usuario no tiene permisos sobre `parque_atracciones`.
-
-Verifica que MySQL esté activo y que los datos de
-`application.properties` sean correctos.
-
-### No se encuentra la base de datos
-
-Comprueba que ejecutaste el script SQL y que el esquema
-`parque_atracciones` aparece en MySQL Workbench.
-
-### No se encuentra un procedimiento almacenado
-
-Los repositorios utilizan llamadas a procedimientos almacenados mediante
-`JdbcTemplate`. Verifica que ejecutaste el script SQL completo y que el
-procedimiento existe en el esquema correcto.
-
-### Maven no descarga las dependencias
-
-Comprueba la conexión a Internet, la configuración de Maven y que
-IntelliJ IDEA esté utilizando un JDK compatible. Después vuelve a cargar
-los proyectos Maven.
-
-### Error al iniciar por el puerto ocupado
-
-Si otro proceso utiliza el puerto 8080, detén ese proceso o configura
-otro puerto mediante la propiedad `server.port` en
-`application.properties`.
-
-## 9. Verificación final
-
-Antes de considerar terminada la instalación, confirma que:
-
--   [ ] Java 25 está instalado.
--   [ ] MySQL 8.0.47 está iniciado.
--   [ ] La base de datos `parque_atracciones` existe.
--   [ ] Las tablas y procedimientos almacenados se crearon
-    correctamente.
--   [ ] Las credenciales de MySQL están configuradas en
-    `application.properties`.
--   [ ] Maven terminó de resolver las dependencias.
--   [ ] La clase `ParqueAtraccionesApplication` inicia sin errores.
--   [ ] La API responde en `http://localhost:8080`.
--   [ ] Se pudo realizar una solicitud de prueba desde Postman.
+*(Si no hay registros aún, devolverá una lista vacía `[]` con código de estado `200 OK`).*
