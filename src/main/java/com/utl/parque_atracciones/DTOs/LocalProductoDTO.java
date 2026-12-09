@@ -8,6 +8,9 @@ import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 
+// Objeto con el que viajan los datos de los establecimientos y su relación con los productos
+// entre el cliente (JSON) y la API.
+
 public record LocalProductoDTO(
         Integer idLocal,            // viene en la URL
         String local,               // solo lectura
