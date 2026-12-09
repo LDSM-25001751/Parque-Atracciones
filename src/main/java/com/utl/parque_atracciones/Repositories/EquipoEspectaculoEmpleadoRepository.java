@@ -31,7 +31,7 @@ public class EquipoEspectaculoEmpleadoRepository {
     public void crear(EquipoEspectaculoEmpleado e) {
         try {
             jdbc.update(
-                    "CALL sp_equipo_espectaculo_empleado_crear(?, ?, ?)",
+                    "CALL sp_equipo_espectaculo_empleado_asignar(?, ?, ?)",
                     e.idEquipoEspectaculo(),
                     e.idEmpleado(),
                     e.rol()

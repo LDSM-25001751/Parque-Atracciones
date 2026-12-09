@@ -1,6 +1,8 @@
 package com.utl.parque_atracciones.Services;
 
 import com.utl.parque_atracciones.DTOs.ReporteDTO;
+import com.utl.parque_atracciones.DTOs.ReporteMantenimientoResponseDTO;
+import com.utl.parque_atracciones.DTOs.ReporteResumenDTO;
 import com.utl.parque_atracciones.Exceptions.RecursoNoEncontradoException;
 import com.utl.parque_atracciones.Models.Reporte;
 import com.utl.parque_atracciones.Repositories.ReporteRepository;
@@ -49,5 +51,19 @@ public class ReporteService {
     private ReporteDTO aDTO(Reporte r) {
         return new ReporteDTO(r.idReporte(), r.idTipoReporte(), r.tipoReporte(), r.idEmpleado(),
                 r.idAtraccion(), r.descripcion(), r.fechaHora(), r.estado());
+    }
+
+
+    public List<ReporteMantenimientoResponseDTO> getMantenimientos(
+            Integer idReporte) {
+
+        obtener(idReporte);
+
+        return repo.getMantenimientos(idReporte);
+    }
+
+    public List<ReporteResumenDTO> getAllConMantenimientos() {
+
+        return repo.getAllConMantenimientos();
     }
 }

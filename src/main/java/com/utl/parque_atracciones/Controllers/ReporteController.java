@@ -1,6 +1,8 @@
 package com.utl.parque_atracciones.Controllers;
 
 import com.utl.parque_atracciones.DTOs.ReporteDTO;
+import com.utl.parque_atracciones.DTOs.ReporteMantenimientoResponseDTO;
+import com.utl.parque_atracciones.DTOs.ReporteResumenDTO;
 import com.utl.parque_atracciones.Services.ReporteService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -38,5 +40,22 @@ public class ReporteController {
     public ResponseEntity<Void> eliminar(@PathVariable int id) {
         service.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/mantenimientos")
+    public ResponseEntity<List<ReporteMantenimientoResponseDTO>> getMantenimientos(
+            @PathVariable Integer id) {
+
+        return ResponseEntity.ok(
+                service.getMantenimientos(id)
+        );
+    }
+
+    @GetMapping("/resumen")
+    public ResponseEntity<List<ReporteResumenDTO>> getAllConMantenimientos() {
+
+        return ResponseEntity.ok(
+                service.getAllConMantenimientos()
+        );
     }
 }
